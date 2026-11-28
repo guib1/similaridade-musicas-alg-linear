@@ -6,6 +6,8 @@ dados/*.csv
 gerados/
 output.csv
 .agents/
+.taste-skill/
+skills-lock.json
 
 # Apresentação: materiais de apoio e arquivos temporários do LaTeX
 /apresentação do projeto/compilacao/

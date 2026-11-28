@@ -1,9 +1,108 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Similaridade de músicas</title><meta name="description" content="Visualização dos resultados de recomendação musical com TF-IDF e similaridade do cosseno."><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><main><header><p class="subject">Álgebra Linear · Trabalho P2</p><h1>Similaridade de músicas</h1><p>Recomendações calculadas em Python a partir das letras, dos títulos, dos artistas e dos gêneros musicais.</p></header>
-<section class="model-status" aria-labelledby="titulo-modelo"><h2 id="titulo-modelo">Preparação da base</h2><p id="estado-modelo" role="status">Verificando se o modelo já foi gerado…</p><button id="preparar" type="button" disabled>Gerar modelo</button><p id="aviso-saida" class="note">Nenhum resultado foi gerado nesta sessão. Prepare o modelo e faça uma consulta.</p></section>
-<form id="consulta"><fieldset id="campos" class="controls" aria-label="Consulta de recomendações" disabled><div class="song" id="referencia"><label for="busca">Música de referência</label><div class="combobox-control"><input id="busca" type="text" role="combobox" aria-autocomplete="list" aria-controls="sugestoes" aria-expanded="false" aria-describedby="busca-status" maxlength="200" placeholder="Digite o nome da música ou do artista" autocomplete="off"><ul id="sugestoes" class="suggestions" role="listbox" aria-label="Músicas encontradas" hidden></ul></div><input id="musica" type="hidden" value=""><small id="busca-status" role="status">Digite para buscar e selecione uma sugestão.</small></div><div><label for="limiar">Similaridade mínima</label><select id="limiar"><option value="0">0,00</option><option value="0.1">0,10</option><option value="0.2" selected>0,20</option><option value="0.3">0,30</option><option value="0.5">0,50</option></select></div><div><label for="quantidade">Máximo de resultados</label><select id="quantidade"><option>3</option><option selected>5</option><option>10</option></select></div><div class="submit"><button id="calcular" type="submit" disabled>Calcular recomendações</button></div></fieldset></form>
-<section aria-labelledby="titulo-resultado"><div class="result-head"><h2 id="titulo-resultado">Resultados</h2><a id="exportar" hidden>Baixar resultados exibidos (CSV)</a></div><p id="resumo" role="status">Prepare o modelo e selecione uma música para gerar os resultados.</p><div class="table-wrap"><table><thead><tr><th scope="col">Posição</th><th scope="col">Música</th><th scope="col">Artista</th><th scope="col">Gênero</th><th scope="col">Similaridade</th><th scope="col">Cálculo</th></tr></thead><tbody id="resultados"></tbody></table></div></section>
-<section id="calculo" class="calculation" aria-labelledby="par-calculo" hidden><h2 id="par-calculo">Cálculo da similaridade</h2><p class="formula" id="conta"></p><p id="observacao-calculo"></p><h3>Termos com maior contribuição</h3><ul id="termos"></ul><p class="note" id="nota-termos"></p></section>
-<section class="method" aria-labelledby="titulo-metodo"><h2 id="titulo-metodo">Como os resultados são calculados</h2><p>Na preparação, o servidor reúne artista, título, letra e gênero em um texto e gera seus vetores TF-IDF. A cada consulta, calcula o cosseno entre o vetor da música escolhida e os das outras faixas.</p><p>TF-IDF combina a frequência de cada termo na música com sua raridade no catálogo. O mesmo vocabulário é usado para representar entradas e candidatas.</p><p class="formula">similaridade(x, y) = (x · y) / (‖x‖ × ‖y‖)</p><p>Valores próximos de 1 indicam maior semelhança na representação textual. O cálculo não analisa áudio e não representa a probabilidade de gostar de uma música.</p><p id="base" class="note"></p></section>
-<footer>Fonte: <a href="https://www.kaggle.com/datasets/saurabhshahane/music-dataset-1950-to-2019" target="_blank" rel="noopener">Music Dataset: 1950 to 2019</a> · Moura et al. (2020), Mendeley Data, V3 · CC BY 4.0.</footer><noscript>Ative JavaScript para consultar o servidor e visualizar as recomendações.</noscript></main></body></html>
+<html lang="pt-BR" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Similaridade de músicas · Álgebra Linear</title>
+  <meta name="description" content="Compare músicas por letras, títulos, artistas e gêneros. Consulte recomendações com TF-IDF e acompanhe o cálculo da similaridade do cosseno.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f5f7f8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/motion.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script defer src="/app.js"></script>
+  <script type="module" src="/motion.js"></script>
+</head>
+<body>
+  <!-- Ferramenta acadêmica: cores do projeto original, tipografia Funnel, conteúdo compacto.
+       A consulta real substitui o hero promocional; sem efeitos ou seções de tela inteira. -->
+  <a class="skip-link" href="#consulta">Pular para a consulta</a>
+  <main class="wrap" id="top">
+    <header class="hero" data-enter>
+      <p class="subject">Álgebra Linear <span aria-hidden="true">/</span> Trabalho P2</p>
+      <h1>Similaridade de músicas</h1>
+      <p class="hero__lead">Escolha uma música e encontre faixas com textos semelhantes.<br class="desktop-break"> Compare os resultados e veja como o cosseno é calculado.</p>
+    </header>
+
+    <section class="query-panel" aria-labelledby="titulo-consulta">
+      <div class="model-status" id="painel-modelo" data-estado="verificando" aria-labelledby="titulo-modelo">
+        <div class="model-copy">
+          <div class="model-heading"><span class="status-dot" aria-hidden="true"></span><p id="titulo-modelo">Preparação da base</p><span id="status-rotulo" class="status-label">Verificando</span></div>
+          <p id="estado-modelo" role="status">Verificando se o modelo já foi gerado…</p>
+          <p id="catalogo" class="catalog-info" hidden></p>
+        </div>
+        <button class="btn btn--secondary" id="preparar" type="button" disabled>Gerar modelo</button>
+      </div>
+      <form id="consulta">
+        <div class="query-heading"><h2 id="titulo-consulta">Consultar recomendações</h2><p>Busque pelo título ou pelo artista.</p></div>
+        <fieldset id="campos" class="controls" aria-label="Consulta de recomendações" disabled>
+          <div class="song" id="referencia">
+            <label for="busca">Música de referência</label>
+            <div class="combobox-control">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="busca" type="text" role="combobox" aria-autocomplete="list" aria-controls="sugestoes" aria-expanded="false" aria-describedby="busca-status" maxlength="200" placeholder="Digite uma música ou um artista…" autocomplete="off">
+              <ul id="sugestoes" class="suggestions" role="listbox" aria-label="Músicas encontradas" hidden></ul>
+            </div>
+            <input id="musica" type="hidden" value="">
+            <small id="busca-status" role="status">Digite para buscar e selecione uma sugestão.</small>
+          </div>
+          <div class="filter filter-similarity"><div class="range-label"><label for="limiar">Similaridade mínima</label><output id="limiar-valor" for="limiar">0,20</output></div><input id="limiar" type="range" min="0" max="1" step="0.05" value="0.2" aria-describedby="limiar-ajuda"><div class="range-scale" aria-hidden="true"><span>0,00</span><span>1,00</span></div><small id="limiar-ajuda">Um valor maior exige mais semelhança e pode reduzir os resultados.</small></div>
+          <div class="filter"><label for="genero">Gênero das recomendações</label><select id="genero"><option value="">Todos os gêneros</option></select></div>
+          <div class="filter"><label for="quantidade">Máximo de resultados</label><select id="quantidade"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></div>
+          <div class="filter-options"><label class="check-label" for="excluir-artista"><input id="excluir-artista" type="checkbox">Excluir músicas do mesmo artista</label><div class="filter-actions"><button id="restaurar-filtros" class="btn btn--secondary" type="button">Restaurar filtros</button><button class="btn btn--primary" id="calcular" type="submit" disabled>Calcular recomendações</button></div></div>
+        </fieldset>
+      </form>
+      <p id="aviso-saida" class="output-note">Nenhum resultado foi gerado nesta sessão. Prepare o modelo e faça uma consulta.</p>
+    </section>
+
+    <section class="results-section" aria-labelledby="titulo-resultado">
+      <div class="result-head"><h2 id="titulo-resultado">Resultados</h2><a id="exportar" class="link" hidden>Baixar resultados (CSV)</a></div>
+      <p id="resumo" role="status">Prepare o modelo e selecione uma música para gerar os resultados.</p>
+      <div id="vazio" class="empty-state"><span class="empty-symbol" aria-hidden="true">∅</span><p id="vazio-titulo">Sua próxima consulta aparece aqui</p><p id="vazio-texto">As músicas serão ordenadas da maior para a menor similaridade.</p></div>
+      <div class="table-wrap" id="tabela-resultados" hidden>
+        <table><thead><tr><th scope="col"><span aria-hidden="true">#</span><span class="sr-only">Posição</span></th><th scope="col">Música</th><th scope="col">Artista</th><th scope="col">Gênero</th><th scope="col">Similaridade</th><th scope="col"><span class="sr-only">Cálculo</span></th></tr></thead><tbody id="resultados"></tbody></table>
+      </div>
+    </section>
+
+    <section id="calculo" class="calculation" aria-labelledby="par-calculo" hidden>
+      <p class="section-label">Comparação das músicas</p>
+      <h2 id="par-calculo">Cálculo da similaridade</h2>
+      <div class="lyrics-comparison" id="comparacao-letras" aria-busy="false">
+        <div class="lyrics-heading"><h3>Textos e termos em comum</h3><p id="resumo-letras" role="status">Selecione uma recomendação para comparar.</p></div>
+        <p class="note lyrics-source">Texto completo disponível na coluna <span class="formula">lyrics</span>. A base contém letras já processadas, que podem ter palavras removidas e não preservam a formatação original.</p>
+        <div id="letras-conteudo" hidden>
+          <div class="lyrics-toolbar"><div class="term-filter"><label for="termo-destaque">Termo em destaque</label><select id="termo-destaque"><option value="">Todos os termos em comum</option></select></div></div>
+          <p id="legenda-letras" class="note">O azul destaca termos em comum no título, artista, gênero e letra, inclusive entre campos diferentes. O tom mais forte indica maior contribuição para o produto escalar.</p>
+          <div class="lyrics-columns" id="letras">
+            <article class="lyric-panel" aria-labelledby="letra-referencia-titulo"><p class="section-label">Música de referência</p><h3 id="letra-referencia-titulo" class="comparison-text"></h3><p id="letra-referencia-artista" class="lyric-artist comparison-text"></p><p class="lyric-genre"><span>Gênero: </span><span id="letra-referencia-genero" class="comparison-text"></span></p><p id="letra-referencia" class="lyric-text comparison-text"></p></article>
+            <article class="lyric-panel" aria-labelledby="letra-candidata-titulo"><p class="section-label">Música recomendada</p><h3 id="letra-candidata-titulo" class="comparison-text"></h3><p id="letra-candidata-artista" class="lyric-artist comparison-text"></p><p class="lyric-genre"><span>Gênero: </span><span id="letra-candidata-genero" class="comparison-text"></span></p><p id="letra-candidata" class="lyric-text comparison-text"></p></article>
+          </div>
+          <p class="note lyrics-scope" id="escopo-destaques"></p>
+        </div>
+      </div>
+      <details class="math-details"><summary>Ver cálculo e contribuições</summary>
+      <p class="formula formula-result" id="conta"></p>
+      <p id="observacao-calculo"></p>
+      <h3>Termos com maior contribuição</h3>
+      <ul id="termos" class="term-list"></ul>
+      <p class="note" id="nota-termos"></p>
+      </details>
+    </section>
+
+    <section class="method" aria-labelledby="titulo-metodo">
+      <h2 id="titulo-metodo">Como funciona a comparação</h2>
+      <div class="method-grid">
+        <div class="method-copy"><p>O modelo reúne <strong>letra, título, artista e gênero</strong> de cada música em um texto. O TF-IDF transforma esse texto em um vetor: cada termo recebe um peso conforme sua frequência e sua raridade no catálogo.</p><p>O cosseno compara a direção desses vetores. Quanto mais próximo de <strong>1</strong>, maior a semelhança textual. A própria música fica fora do ranking.</p></div>
+        <div class="method-math"><p class="section-label">Similaridade do cosseno</p><p class="formula cosine-formula">cos(x, y) = <span class="fraction"><span>x · y</span><span>‖x‖ × ‖y‖</span></span></p><p>O modelo compara textos, não o áudio. O valor não representa a probabilidade de gostar de uma música.</p></div>
+      </div>
+      <p id="base" class="note"></p>
+    </section>
+    <footer><span>Music Dataset: 1950 to 2019</span><p>Fonte: <a class="link" href="https://www.kaggle.com/datasets/saurabhshahane/music-dataset-1950-to-2019" target="_blank" rel="noopener">Kaggle <span aria-hidden="true">↗</span></a> · Moura et al. (2020), Mendeley Data, V3 · CC BY 4.0.</p></footer>
+    <noscript>Ative JavaScript para consultar o servidor e visualizar as recomendações.</noscript>
+  </main>
+</body>
+</html>

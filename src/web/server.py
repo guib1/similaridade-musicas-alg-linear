@@ -23,6 +23,8 @@ ARQUIVOS_WEB = {
     'index.html': WEB / 'index.html',
     'app.js': WEB / 'app.js',
     'style.css': WEB / 'style.css',
+    'motion.css': WEB / 'assets' / 'motion' / 'motion.css',
+    'motion.js': WEB / 'assets' / 'motion' / 'motion.js',
 }
 
 
@@ -153,7 +155,24 @@ def criar_app(gestor=None):
             quantidade = int(str(parametros.get('quantidade', 5)))
         except (ValueError, TypeError) as erro:
             raise ValueError('Informe música e quantidade inteiras e um limiar numérico.') from erro
-        return modelo.recomendar(indice, limiar, quantidade)
+        excluir = parametros.get('excluir_mesmo_artista', False)
+        if type(excluir) is not bool:
+            if excluir not in ('true', 'false'):
+                raise ValueError('Informe se deseja excluir músicas do mesmo artista.')
+            excluir = excluir == 'true'
+        return modelo.recomendar(indice, limiar, quantidade, parametros.get('genero', ''), excluir)
+
+    @app.get('/api/comparacao')
+    def comparar():
+        modelo = modelo_pronto()
+        if modelo is None:
+            return jsonify(erro='Gere o modelo antes de comparar as letras.'), 409
+        try:
+            referencia = int(request.args.get('referencia', ''))
+            candidata = int(request.args.get('candidata', ''))
+        except (ValueError, TypeError) as erro:
+            raise ValueError('Informe duas músicas válidas para comparar.') from erro
+        return jsonify(modelo.comparar(referencia, candidata))
 
     @app.post('/api/recomendacoes')
     def recomendar():
