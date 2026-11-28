@@ -1,6 +1,6 @@
 # Similaridade de músicas
 
-## Como executar
+## Como executar Localmente
 
 ```bash
 python -m venv .venv
@@ -8,6 +8,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.web.server --port 8001
 ```
+
+## Link para testar sem precisar rodar o server localmente
+
+https://similaridade-musicas-alg-linear.onrender.com/
 
 ## Fontes
 
