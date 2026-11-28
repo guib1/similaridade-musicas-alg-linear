@@ -209,4 +209,27 @@ Se o modelo ainda não foi gerado, o site apresenta um aviso e o botão \textbf{
 \subsection{Limites da recomendação}
 O modelo mede \textbf{semelhança lexical}. Não reconhece automaticamente sinônimos, traduções, humor ou preferências pessoais. Nomes e títulos também influenciam os scores. A base tem gêneros desbalanceados e letras previamente tratadas. Por isso, o exemplo demonstra o funcionamento da matemática, mas não comprova satisfação de ouvintes ou precisão de preferência.
 
+
+\newpage
+\section{Análise de recomendações reais}
+Para observar o comportamento do modelo, foram examinadas duas consultas: \emph{Let It Be}, dos Beatles, e \emph{Off the Wall}, de Michael Jackson, com limiar 0,20 e top-k 3. Os três pares abaixo foram escolhidos para explicar situações diferentes. Esta é uma análise exploratória, sem notas de ouvintes ou medição de precisão.
+
+\subsection{Uma associação compreensível pelo texto}
+Para \emph{Let It Be}, a primeira recomendação é \emph{Words of Wisdom}, de Christopher Cross, com score \textbf{0,503738}. Os termos \termo{wisdom} e \termo{word} contribuem, respectivamente, com \textbf{0,399626} e \textbf{0,104112}: juntos, explicam praticamente todo o score.
+
+A associação é compreensível porque há vocabulário compartilhado com peso alto nos vetores. Isso mostra uma correspondência textual verificável; não demonstra semelhança de melodia ou preferência do ouvinte.
+
+\subsection{Um resultado inesperado pelo gênero}
+Na mesma consulta, a segunda recomendação é \emph{Get It On}, de Grinderman, com score \textbf{0,446191}. No dataset, \emph{Let It Be} está rotulada como rock e a candidata como blues. Mesmo assim, \termo{wisdom} e \termo{word} somam aproximadamente \textbf{0,436713} do produto escalar.
+
+O resultado não exige igualdade de gênero: as palavras também entram no vetor e podem dominar a comparação. Portanto, o sistema pode aproximar faixas de estilos diferentes sem haver erro na conta do cosseno.
+
+\subsection{Quando poucas palavras dominam o score}
+Para \emph{Off the Wall}, a segunda recomendação é \emph{Shit Towne}, da banda Live, com score \textbf{0,359416}. As contribuições de \termo{gotta} e \termo{live} são \textbf{0,189999} e \textbf{0,167602}. Elas somam cerca de \textbf{99,5\% do score desse par}; isso não é uma probabilidade de gostar da faixa.
+
+Na letra tratada de \emph{Shit Towne}, \termo{gotta} aparece 42 vezes e \termo{live}, 46. O nome do artista acrescenta mais uma ocorrência de \termo{live}. Como o modelo usa contagens, a repetição ajuda a concentrar o vetor nessas coordenadas, mesmo após a normalização.
+
+\subsection{O que aprendemos com os exemplos}
+O modelo responde à representação que recebeu: termos compartilhados e seus pesos explicam a ordem das recomendações. Os casos mostram tanto associações textuais compreensíveis quanto limites dessa representação. A análise permite justificar os resultados, mas não comprova a qualidade musical das sugestões nem a satisfação dos usuários.
+
 \end{document}

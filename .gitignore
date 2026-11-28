@@ -5,3 +5,38 @@ __pycache__/
 dados/*.csv
 gerados/
 output.csv
+.agents/
+
+# Apresentação: materiais de apoio e arquivos temporários do LaTeX
+/apresentação do projeto/compilacao/
+/apresentação do projeto/apoio/
+/apresentação do projeto/LEIA-ME.txt
+/apresentação do projeto/**/*.aux
+/apresentação do projeto/**/*.log
+/apresentação do projeto/**/*.out
+/apresentação do projeto/**/*.fls
+/apresentação do projeto/**/*.fdb_latexmk
+/apresentação do projeto/**/*.synctex.gz
+/apresentação do projeto/**/*.synctex
+/apresentação do projeto/**/*.toc
+/apresentação do projeto/**/*.lof
+/apresentação do projeto/**/*.lot
+/apresentação do projeto/**/*.bbl
+/apresentação do projeto/**/*.bcf
+/apresentação do projeto/**/*.blg
+/apresentação do projeto/**/*.run.xml
+/apresentação do projeto/**/*.nav
+/apresentação do projeto/**/*.snm
+/apresentação do projeto/**/*.vrb
+/apresentação do projeto/**/*.xdv
+/apresentação do projeto/**/*.dvi
+/apresentação do projeto/**/*.idx
+/apresentação do projeto/**/*.ind
+/apresentação do projeto/**/*.ilg
+/apresentação do projeto/**/*.acn
+/apresentação do projeto/**/*.acr
+/apresentação do projeto/**/*.alg
+/apresentação do projeto/**/*.glg
+/apresentação do projeto/**/*.glo
+/apresentação do projeto/**/*.gls
+/apresentação do projeto/**/*.glsdefs
