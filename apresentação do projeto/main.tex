@@ -1,0 +1,212 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[top=2.2cm,bottom=2.2cm,left=2.7cm,right=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,enumitem,microtype,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\definecolor{azul}{HTML}{263F50}
+\hypersetup{pdftitle={Busca e recomendação de músicas com similaridade do cosseno},pdfauthor={Davi Gabriel de Almeida; Guilherme Vieira Rodrigues; Matheus Ferreira Amaral Madeira}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\linespread{1.08}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=0.25em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.2}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}
+\newcommand{\termo}[1]{\texttt{#1}}
+\begin{document}
+\hypersetup{pageanchor=false}
+% Capa e nomes preservados do modelo fornecido pelo grupo.
+\begin{titlepage}
+\centering
+\includegraphics[width=\textwidth]{fatec.png}\par
+\vspace{1.7cm}
+{\Large Fatec Baixada Santista -- Rubens Lara\par}
+\vspace{0.45cm}
+{\large Ciência de Dados\par}
+\vspace{2cm}
+{\huge\bfseries Busca e recomendação de músicas\par}
+\vspace{0.35cm}
+{\Large com similaridade do cosseno\par}
+\vspace{0.7cm}
+{\large Trabalho P2 de Álgebra Linear\par}
+\vspace{2cm}
+{\large Guilherme Vieira Rodrigues\par}
+\vfill
+{\large Santos -- SP\par Novembro de 2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+\section{Apresentação do projeto}
+O projeto recomenda músicas pela semelhança entre seus textos e metadados. O usuário escolhe uma faixa no site, e o sistema apresenta outras músicas ordenadas por similaridade. A ideia central é representar cada música por um \textbf{vetor} e comparar a direção desses vetores pelo \textbf{cosseno}.
+
+Este trabalho retoma o artigo \emph{Busca e recomendação de músicas com base em aproximação de cossenos}, elaborado anteriormente pelo grupo e colaboradores. A versão atual usa uma base única de músicas, permite consultar os resultados em um site e mostra parte do cálculo que explica cada recomendação.
+
+O objetivo da aplicação é demonstrar como \textbf{vetores, matrizes, produto escalar e norma} resolvem um problema de comparação. O programa utiliza palavras e metadados; não extrai ritmo, timbre ou outras características de um arquivo de áudio.
+
+\subsection{A base de músicas}
+Foi utilizado o \emph{Music Dataset: Lyrics and Metadata from 1950 to 2019}, de Moura e colaboradores, disponível no Mendeley Data e no Kaggle. O arquivo \termo{tcc\_ceds\_music.csv} contém \textbf{28.372 músicas}. São usados quatro campos:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Campo} & \textbf{Uso no projeto}\\\midrule
+Artista & Identifica quem interpreta a música e integra o texto comparado.\\
+Título & Identifica a faixa e também participa da representação.\\
+Letra & Fornece a maior parte dos termos para a comparação.\\
+Gênero & Acrescenta o rótulo de estilo musical ao mesmo texto.\\\bottomrule
+\end{tabularx}
+\end{center}
+Na conferência da base utilizada, não foram encontrados campos obrigatórios vazios nem duplicatas pela combinação de artista e título normalizados. A limpeza do programa prevê a remoção desses registros quando existirem.
+
+\subsection{Da música à recomendação}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm,every node/.style={font=\small},bloco/.style={draw=azul,rounded corners=2pt,align=center,text width=2.9cm,minimum height=1.05cm}]
+\node[bloco] (texto) {Texto da música\\e metadados};
+\node[bloco,right=of texto] (vetor) {Vetor\\TF-IDF};
+\node[bloco,right=of vetor] (cos) {Comparação\\pelo cosseno};
+\node[bloco,right=of cos] (ranking) {Ranking de\\recomendações};
+\draw[-{Stealth},azul] (texto)--(vetor);
+\draw[-{Stealth},azul] (vetor)--(cos);
+\draw[-{Stealth},azul] (cos)--(ranking);
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section{Como uma música vira um vetor}
+Um vetor é uma sequência de números com uma ordem definida. Neste projeto, \textbf{cada posição corresponde a um termo do vocabulário}. Se as primeiras posições fossem \termo{gotta}, \termo{tonight} e \termo{music}, um vetor poderia ser escrito como
+\[
+x=(x_{\text{gotta}},\;x_{\text{tonight}},\;x_{\text{music}},\;\ldots).
+\]
+O número em cada posição informa o peso daquele termo na representação da música. Um termo ausente recebe valor zero. Todas as músicas usam as mesmas posições: isso permite compará-las coordenada por coordenada.
+
+\subsection{O papel do TF-IDF}
+O \textbf{TF-IDF} transforma o texto em números combinando duas informações: quantas vezes um termo aparece em uma música e quão comum ele é no conjunto de músicas. Nesta implementação, o TF é a contagem do termo e o IDF segue a expressão
+\[
+\operatorname{idf}(t)=1+\ln\left(\frac{1+N}{1+\operatorname{df}(t)}\right).
+\]
+Aqui, $N$ é o número de músicas e $\operatorname{df}(t)$ é o número de músicas que contêm o termo $t$. O peso inicial é
+\[
+w_t=\operatorname{tf}(t)\,\operatorname{idf}(t).
+\]
+Assim, a repetição aumenta o peso inicial de uma palavra dentro de uma música, enquanto uma palavra presente em muitas músicas recebe menor IDF. Isso ajuda a diferenciar as faixas. O modelo compara os termos; não interpreta seu significado como uma pessoa faria.
+
+\subsection{Normalização e norma}
+A norma L2 mede o comprimento do vetor:
+\[
+\lVert w\rVert=\sqrt{w_1^2+w_2^2+\cdots+w_d^2}.
+\]
+Para um vetor não nulo, a normalização divide cada coordenada por esse comprimento: $x_t=w_t/\lVert w\rVert$. Depois disso, $\lVert x\rVert=1$. Por esse motivo, a tela normalmente apresenta normas próximas de \textbf{1,000000}.
+
+\subsection{O papel da matriz}
+Os vetores são organizados em uma matriz: \textbf{cada linha é uma música e cada coluna é um termo}. Na base preparada, a matriz tem \textbf{28.372 linhas e 58.025 colunas}. Muitos valores são zero; por isso, o programa guarda a matriz de forma esparsa, armazenando principalmente as posições com valores diferentes de zero.
+
+\newpage
+\section{Como o cosseno compara as músicas}
+O \textbf{produto escalar} multiplica as coordenadas correspondentes de dois vetores e soma os resultados:
+\[
+x\cdot y=\sum_{t=1}^{d}x_t y_t.
+\]
+No projeto, cada parcela $x_t y_t$ representa a contribuição de um termo para a aproximação entre duas músicas. Se uma delas não contém o termo, essa parcela é zero.
+
+A similaridade do cosseno divide o produto escalar pelo produto das normas:
+\[
+\boxed{\operatorname{sim}(x,y)=\cos\theta=\frac{x\cdot y}{\lVert x\rVert\,\lVert y\rVert}}
+\]
+Como os vetores TF-IDF já são normalizados, suas normas são aproximadamente 1. Nesse caso, \textbf{o cosseno coincide com o produto escalar}.
+
+\subsection{Um exemplo pequeno}
+Considere apenas dois termos e as representações simplificadas $x=(1,1)$ e $y=(1,0)$, antes da normalização. A primeira música tem os dois termos; a segunda tem somente o primeiro. Então:
+\[
+x\cdot y=1\times1+1\times0=1,\qquad\lVert x\rVert=\sqrt{2},\quad\lVert y\rVert=1,
+\]
+\[
+\operatorname{sim}(x,y)=\frac{1}{\sqrt{2}\times1}\approx0{,}7071.
+\]
+\begin{center}
+\begin{tikzpicture}[scale=0.85,>=Stealth]
+\draw[->,gray] (0,0)--(4.7,0) node[right]{termo 1};
+\draw[->,gray] (0,0)--(0,3.8) node[above]{termo 2};
+\draw[very thick,->,azul] (0,0)--(3,3) node[above right]{$x=(1,1)$};
+\draw[very thick,->,black] (0,0)--(3,0) node[below]{$y=(1,0)$};
+\draw[azul] (0.95,0) arc[start angle=0,end angle=45,radius=0.95];
+\node at (1.4,0.55) {$45^\circ$};
+\node[below left] at (0,0) {$0$};
+\end{tikzpicture}
+\end{center}
+O desenho usa duas dimensões apenas para facilitar a visualização. A mesma conta é feita no projeto com milhares de coordenadas.
+
+\subsection{Como interpretar o score}
+Como os pesos TF-IDF são não negativos, os scores deste modelo ficam entre 0 e 1. Valores maiores indicam direções mais próximas. Um valor 1 indica alinhamento dos vetores; um valor 0 pode indicar ausência de termos compartilhados. \textbf{O score não é a probabilidade de gostar da música.}
+
+\newpage
+\section{Interpretando os termos e suas contribuições}
+O exemplo abaixo foi conferido no modelo salvo do projeto. Comparamos \emph{Off the Wall}, de Michael Jackson, com \emph{Gotta See Her Tonight}, de Peter Green. A segunda faixa aparece na posição 10 para essa referência, com limiar 0,20 e máximo de 10 recomendações.
+
+Na tabela, $x_t$ é a coordenada do termo na música de referência e $y_t$ é a coordenada na candidata. A coluna \textbf{contribuição} é o produto dessas duas coordenadas:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Termo $t$} & \textbf{$x_t$} & \textbf{$y_t$} & \textbf{Contribuição $x_t y_t$}\\\midrule
+\termo{gotta} & 0,263184 & 0,493687 & 0,129930\\
+\termo{tonight} & 0,184586 & 0,661026 & 0,122016\\
+\termo{music} & 0,197752 & 0,101168 & 0,020006\\
+\termo{come} & 0,096800 & 0,173326 & 0,016778\\
+\termo{live} & 0,280833 & 0,033155 & 0,009311\\\bottomrule
+\end{tabular}
+\end{center}
+Por exemplo, \termo{gotta} contribui mais que \termo{music} neste par porque o produto de seus pesos é maior:
+\[
+0{,}263184\times0{,}493687\approx0{,}129930.
+\]
+O sistema não escolheu esse número manualmente. Ele resulta dos textos das duas músicas, do TF-IDF do catálogo e da normalização.
+
+\subsection{Da contribuição de cada palavra ao score final}
+Usando a precisão interna do modelo, os cinco maiores produtos somam aproximadamente \textbf{0,298042}. Os demais termos compartilhados acrescentam cerca de \textbf{0,017583}. Assim:
+\[
+x\cdot y\approx0{,}298042+0{,}017583=0{,}315625.
+\]
+Como $\lVert x\rVert\approx1$ e $\lVert y\rVert\approx1$,
+\[
+\operatorname{sim}(x,y)\approx\frac{0{,}315625}{1\times1}=0{,}315625.
+\]
+\textbf{Atenção ao arredondamento:} somar os cinco números já arredondados da tabela dá 0,298041. O subtotal 0,298042 foi calculado antes de arredondar cada parcela. Essa pequena diferença não altera a interpretação.
+
+Os termos são \textbf{coordenadas da representação textual}, e os números exibidos são \textbf{contribuições para este par de músicas}. Não são parâmetros de configuração nem pesos fixos para todas as recomendações. Como artista, título, letra e gênero são concatenados, uma contribuição não pode ser atribuída automaticamente apenas à letra.
+
+\newpage
+\section{Como o modelo produz e apresenta o ranking}
+A preparação é feita uma vez: o sistema lê a base, organiza os textos e gera os vetores TF-IDF. Esses vetores ficam salvos para as próximas execuções. Depois, em cada consulta:
+\begin{enumerate}
+\item O usuário digita o título ou artista e seleciona uma música nas sugestões.
+\item O backend Python compara o vetor dessa faixa com os vetores das outras músicas.
+\item A própria música é excluída; as demais são ordenadas por score.
+\item O sistema aplica o limiar e a quantidade máxima e mostra os resultados no site.
+\end{enumerate}
+O \textbf{limiar} é o menor score aceito. Com limiar 0,20, uma candidata com score 0,15 não aparece. A \textbf{quantidade máxima}, ou \emph{top-k}, limita quantas músicas serão mostradas depois desse filtro. No exemplo real:
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}rXlr@{}}
+\toprule
+\textbf{Posição} & \textbf{Música recomendada} & \textbf{Artista} & \textbf{Score}\\\midrule
+1 & Party Time & The Heptones & 0,393048\\
+2 & Shit Towne & Live & 0,359416\\
+3 & I Love the Life I Live & Kenny Wayne Shepherd & 0,353211\\
+\ldots & \multicolumn{3}{l}{Posições intermediárias omitidas neste resumo.}\\
+10 & Gotta See Her Tonight & Peter Green & 0,315625\\\bottomrule
+\end{tabularx}
+\end{center}
+{\small Referência: \emph{Off the Wall} --- Michael Jackson; limiar 0,20; top-k 10. Valores obtidos do modelo atual e conferidos com o \termo{output.csv}.}
+
+O botão \textbf{Ver cálculo} apresenta produto escalar, normas e as cinco maiores contribuições de termos. A lista de termos explica parte do score; o ranking considera todas as coordenadas.
+
+Se o modelo ainda não foi gerado, o site apresenta um aviso e o botão \textbf{Gerar modelo}. A cada consulta, o backend também cria ou atualiza o \termo{output.csv} com o ranking. Esse arquivo é uma saída, não a base de entrada. O front apenas envia a escolha e mostra a resposta; o cosseno é calculado em Python.
+
+\subsection{Limites da recomendação}
+O modelo mede \textbf{semelhança lexical}. Não reconhece automaticamente sinônimos, traduções, humor ou preferências pessoais. Nomes e títulos também influenciam os scores. A base tem gêneros desbalanceados e letras previamente tratadas. Por isso, o exemplo demonstra o funcionamento da matemática, mas não comprova satisfação de ouvintes ou precisão de preferência.
+
+\end{document}

@@ -1,0 +1,7 @@
+Instruções para o Trabalho P2 alg linear.jpeg
+.venv/
+__pycache__/
+*.pyc
+dados/*.csv
+gerados/
+output.csv
