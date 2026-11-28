@@ -1,5 +1,9 @@
 # Similaridade de músicas
 
+## Explicação do projeto
+
+O [PDF do projeto](apresenta%C3%A7%C3%A3o%20do%20projeto/main.pdf) explica a base utilizada, o TF-IDF, a similaridade do cosseno e as contribuições dos termos nas recomendações, com um exemplo real.
+
 ## Como executar Localmente
 
 ```bash
