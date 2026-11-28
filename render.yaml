@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: similaridade-musicas
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      gunicorn --workers 1 --threads 4 --timeout 180 --bind 0.0.0.0:$PORT 'src.web.server:criar_app()'
+    healthCheckPath: /api/estado

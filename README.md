@@ -8,6 +8,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.web.server --port 8001
 ```
+
 ## Fontes
 
 - Arquivo: `tcc_ceds_music.csv`.
