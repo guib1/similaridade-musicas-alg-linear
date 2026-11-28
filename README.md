@@ -17,6 +17,9 @@ python -m src.web.server --port 8001
 
 https://similaridade-musicas-alg-linear.onrender.com/
 
+> [!WARNING]
+> O site está hospedado no plano gratuito do Render, que suspende o servidor após um período sem acessos. Por isso, o primeiro carregamento pode levar cerca de um minuto a dois minutos enquanto o serviço é reativado. Aguarde a página carregar.
+
 ## Fontes
 
 - Arquivo: `tcc_ceds_music.csv`.
